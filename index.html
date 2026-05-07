@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SISTEMA GESTÃO ELITE PRO 🤝</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #c5a028; --bg: #f4f7f6; --card: #ffffff; --text: #2d3436;
+            --text-sub: #636e72; --border: #dddddd; --nav-bg: #ffffff; --radius: 16px;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            font-family: 'Inter', sans-serif; background-color: var(--bg);
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='10' y='30' fill='%23888' fill-opacity='0.1' font-size='15' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E");
+            color: var(--text); margin: 0; padding-bottom: 110px; transition: all 0.3s ease;
+        }
+        
+        header { background: var(--nav-bg); padding: 15px; text-align: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+
+        .container { padding: 15px; max-width: 600px; margin: auto; }
+        
+        .dash-vendas { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .dash-card { background: var(--card); padding: 12px 5px; border-radius: 12px; text-align: center; border: 1px solid var(--border); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .dash-card div { font-size: 13px; font-weight: bold; margin-top: 4px; }
+
+        .card { background: var(--card); padding: 20px; border-radius: var(--radius); box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid var(--border); position: relative; }
+        
+        label { display: block; font-size: 10px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; margin-bottom: 4px; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,0.8); color: var(--text); font-family: inherit; font-size: 14px; margin-bottom: 10px; }
+        
+        .btn { background: var(--primary); color: white; border: none; padding: 14px; width: 100%; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        .btn-edit { background: #3498db; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; }
+        .btn-del { background: #ff4757; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: bold; }
+        .btn-zap { background: #25d366; color: white; padding: 8px 12px; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: bold; display: inline-block; }
+        
+        .prod-img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+
+        nav { position: fixed; bottom: 15px; left: 15px; right: 15px; background: var(--nav-bg); display: flex; justify-content: space-around; padding: 12px; border-radius: 25px; box-shadow: 0 8px 30px rgba(0,0,0,0.2); z-index: 1000; border: 1px solid var(--border); }
+        .nav-item { text-align: center; color: var(--text-sub); cursor: pointer; flex: 1; font-size: 10px; }
+        .nav-item.active { color: var(--primary); font-weight: bold; }
+        .nav-item i { font-size: 18px; display: block; margin-bottom: 2px; font-style: normal; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div id="relogio" style="font-size: 11px; color: var(--primary); font-weight: bold;">--/--/---- 00:00:00</div>
+    <h1 style="margin:5px 0; font-size:18px;">GESTÃO ELITE PRO 🤝</h1>
+</header>
+
+<div class="container">
+    <section id="sec-vendas">
+        <div class="dash-vendas">
+            <div class="dash-card"><small>Entradas</small><div id="dash-entradas" style="color: #27ae60;">R$ 0,00</div></div>
+            <div class="dash-card"><small>Saídas</small><div id="dash-saidas" style="color: #e67e22;">R$ 0,00</div></div>
+            <div class="dash-card"><small>A Receber</small><div id="dash-devedor" style="color: #e74c3c;">R$ 0,00</div></div>
+        </div>
+        <div class="card">
+            <h2 style="font-size:15px; margin:0 0 15px 0">💰 Nova Venda</h2>
+            <input type="hidden" id="v-id">
+            <label>Cliente</label><input type="text" id="v-nome" placeholder="Nome do cliente">
+            <label>WhatsApp (com DDD)</label><input type="tel" id="v-tel" placeholder="Ex: 11999999999">
+            <div style="display:flex; gap:10px">
+                <div style="flex:1"><label>Total</label><input type="number" id="v-total" oninput="calcVenda()"></div>
+                <div style="flex:1"><label>Custo</label><input type="number" id="v-custo" oninput="calcVenda()"></div>
+            </div>
+            <label>Valor Pago</label><input type="number" id="v-pago" oninput="calcVenda()">
+            <label>Saldo Pendente</label><input type="text" id="v-dev" disabled style="color:red; font-weight:bold">
+            <button class="btn" onclick="salvarVenda()">Salvar Lançamento</button>
+        </div>
+        <div id="lista-vendas"></div>
+    </section>
+
+    <section id="sec-clientes" class="hidden">
+        <div class="card">
+            <h2 style="font-size:15px; margin:0 0 15px 0">👥 Gestão de Clientes</h2>
+            <input type="hidden" id="c-id">
+            <label>Nome Completo</label><input type="text" id="c-nome">
+            <label>WhatsApp</label><input type="tel" id="c-tel">
+            <label>Endereço / Obs</label><textarea id="c-end" rows="2"></textarea>
+            <button class="btn" onclick="salvarCliente()">Salvar Cadastro</button>
+        </div>
+        <div id="lista-clientes"></div>
+    </section>
+
+    <section id="sec-estoque" class="hidden">
+        <div class="card">
+            <h2 style="font-size:15px; margin:0 0 15px 0">📦 Estoque</h2>
+            <label>Nome do Produto</label><input type="text" id="p-nome">
+            <label>Preço</label><input type="number" id="p-preco">
+            <label>Foto (JPG)</label><input type="file" id="p-foto" accept="image/*" onchange="lerFoto(this)">
+            <button class="btn" onclick="salvarProduto()">Cadastrar Produto</button>
+        </div>
+        <div id="lista-produtos"></div>
+    </section>
+
+    <section id="sec-config" class="hidden">
+        <div class="card">
+            <h2>🎨 Personalização</h2>
+            <select id="sel-tema" style="width:100%; padding:12px; border-radius:10px" onchange="mudarTema(this.value)"></select>
+            <hr style="opacity:0.1; margin:20px 0">
+            <button class="btn" style="background:#2d3436" onclick="fazerBackup()">📥 Baixar Backup (Celular)</button>
+        </div>
+    </section>
+</div>
+
+<nav>
+    <div class="nav-item active" onclick="nav('sec-vendas', this)"><i>🛒</i>Vendas</div>
+    <div class="nav-item" onclick="nav('sec-clientes', this)"><i>👥</i>Clientes</div>
+    <div class="nav-item" onclick="nav('sec-estoque', this)"><i>📦</i>Estoque</div>
+    <div class="nav-item" onclick="nav('sec-config', this)"><i>⚙️</i>Temas</div>
+</nav>
+
+<script>
+    let db_v = JSON.parse(localStorage.getItem('elite_vendas')) || [];
+    let db_c = JSON.parse(localStorage.getItem('elite_clientes')) || [];
+    let db_p = JSON.parse(localStorage.getItem('elite_prods')) || [];
+    let tempFoto = "";
+
+    // Iniciar temas
+    const sel = document.getElementById('sel-tema');
+    for(let i=1; i<=50; i++) { let o = document.createElement('option'); o.value = i; o.text = "Tema " + i; sel.appendChild(o); }
+
+    function mudarTema(v) {
+        const h = v * 137.5; const root = document.documentElement;
+        root.style.setProperty('--primary', `hsl(${h}, 70%, 50%)`);
+        if(v % 2 === 0) {
+            root.style.setProperty('--bg', `hsl(${h}, 15%, 10%)`);
+            root.style.setProperty('--card', `hsl(${h}, 10%, 15%)`);
+            root.style.setProperty('--text', `#fff`);
+            root.style.setProperty('--nav-bg', `hsl(${h}, 10%, 18%)`);
+        } else {
+            root.style.setProperty('--bg', `#f4f7f6`);
+            root.style.setProperty('--card', `#fff`);
+            root.style.setProperty('--text', `#2d3436`);
+            root.style.setProperty('--nav-bg', `#fff`);
+        }
+    }
+
+    function nav(id, el) {
+        document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        el.classList.add('active'); render();
+    }
+
+    function zap(tel, nome, valor = 0) {
+        // Correção WhatsApp: Remove tudo que não for número e garante o prefixo 55
+        let num = tel.replace(/\D/g, '');
+        if(!num.startsWith('55') && num.length <= 11) num = '55' + num;
+        let msg = valor > 0 ? `Olá ${nome}, tudo bem? Passando para lembrar do saldo pendente de R$ ${valor.toFixed(2)}.` : `Olá ${nome}!`;
+        window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function calcVenda() {
+        const t = parseFloat(document.getElementById('v-total').value) || 0;
+        const p = parseFloat(document.getElementById('v-pago').value) || 0;
+        document.getElementById('v-dev').value = "R$ " + (t - p).toFixed(2);
+    }
+
+    function salvarVenda() {
+        const id = document.getElementById('v-id').value;
+        const obj = { id: id ? parseInt(id) : Date.now(), nome: document.getElementById('v-nome').value, tel: document.getElementById('v-tel').value, total: parseFloat(document.getElementById('v-total').value)||0, custo: parseFloat(document.getElementById('v-custo').value)||0, pago: parseFloat(document.getElementById('v-pago').value)||0 };
+        if(id) { const idx = db_v.findIndex(x => x.id == id); db_v[idx] = obj; } else { db_v.push(obj); }
+        localStorage.setItem('elite_vendas', JSON.stringify(db_v));
+        limpar('v'); render();
+    }
+
+    function salvarCliente() {
+        const id = document.getElementById('c-id').value;
+        const obj = { id: id ? parseInt(id) : Date.now(), nome: document.getElementById('c-nome').value, tel: document.getElementById('c-tel').value, end: document.getElementById('c-end').value };
+        if(id) { const idx = db_c.findIndex(x => x.id == id); db_c[idx] = obj; } else { db_c.push(obj); }
+        localStorage.setItem('elite_clientes', JSON.stringify(db_c));
+        limpar('c'); render();
+    }
+
+    function lerFoto(input) { if(input.files && input.files[0]) { const r = new FileReader(); r.onload = e => tempFoto = e.target.result; r.readAsDataURL(input.files[0]); } }
+
+    function salvarProduto() {
+        db_p.push({ id: Date.now(), nome: document.getElementById('p-nome').value, preco: document.getElementById('p-preco').value, foto: tempFoto });
+        localStorage.setItem('elite_prods', JSON.stringify(db_p));
+        document.getElementById('p-nome').value = ""; document.getElementById('p-preco').value = ""; tempFoto = ""; render();
+    }
+
+    function render() {
+        // Dash
+        let ent = 0, sai = 0, dev = 0;
+        db_v.forEach(v => { ent += v.pago; sai += v.custo; dev += (v.total - v.pago); });
+        document.getElementById('dash-entradas').innerText = `R$ ${ent.toFixed(2)}`;
+        document.getElementById('dash-saidas').innerText = `R$ ${sai.toFixed(2)}`;
+        document.getElementById('dash-devedor').innerText = `R$ ${dev.toFixed(2)}`;
+
+        // Listas
+        const lv = document.getElementById('lista-vendas'); lv.innerHTML = "";
+        db_v.slice().reverse().forEach(v => { 
+            lv.innerHTML += `<div class="card"><strong>${v.nome}</strong><br><small>Saldo: R$ ${(v.total-v.pago).toFixed(2)}</small><br><div style="margin-top:10px; display:flex; gap:5px">
+            <button class="btn-edit" onclick="editarVenda(${v.id})">Editar</button>
+            <a href="#" onclick="zap('${v.tel}','${v.nome}', ${v.total-v.pago})" class="btn-zap">WhatsApp</a>
+            <button class="btn-del" onclick="excluir('v',${v.id})">🗑️</button></div></div>`; 
+        });
+
+        const lc = document.getElementById('lista-clientes'); lc.innerHTML = "";
+        db_c.forEach(c => { 
+            lc.innerHTML += `<div class="card"><strong>${c.nome}</strong><br><small>${c.tel}</small><br><div style="margin-top:10px; display:flex; gap:5px">
+            <button class="btn-edit" onclick="editarCliente(${c.id})">Editar</button>
+            <button class="btn-del" onclick="excluir('c',${c.id})">Excluir</button>
+            <a href="#" onclick="zap('${c.tel}','${c.nome}')" class="btn-zap">WhatsApp</a></div></div>`; 
+        });
+
+        const lp = document.getElementById('lista-produtos'); lp.innerHTML = "";
+        db_p.forEach(p => { lp.innerHTML += `<div class="card" style="display:flex; align-items:center; gap:10px"><img src="${p.foto||''}" class="prod-img"><div><strong>${p.nome}</strong><br>R$ ${p.preco}</div><button style="margin-left:auto; border:none; color:red; background:none" onclick="excluir('p',${p.id})">🗑️</button></div>`; });
+    }
+
+    function editarVenda(id) { const v = db_v.find(x => x.id == id); document.getElementById('v-id').value = v.id; document.getElementById('v-nome').value = v.nome; document.getElementById('v-tel').value = v.tel; document.getElementById('v-total').value = v.total; document.getElementById('v-custo').value = v.custo; document.getElementById('v-pago').value = v.pago; calcVenda(); window.scrollTo(0,0); }
+    function editarCliente(id) { const c = db_c.find(x => x.id == id); document.getElementById('c-id').value = c.id; document.getElementById('c-nome').value = c.nome; document.getElementById('c-tel').value = c.tel; document.getElementById('c-end').value = c.end; window.scrollTo(0,0); }
+
+    function excluir(tipo, id) {
+        if(!confirm("Tem certeza que deseja excluir?")) return;
+        if(tipo === 'v') db_v = db_v.filter(x => x.id !== id);
+        if(tipo === 'c') db_c = db_c.filter(x => x.id !== id);
+        if(tipo === 'p') db_p = db_p.filter(x => x.id !== id);
+        localStorage.setItem(`elite_${tipo === 'v' ? 'vendas' : tipo === 'c' ? 'clientes' : 'prods'}`, JSON.stringify(tipo === 'v' ? db_v : tipo === 'c' ? db_c : db_p));
+        render();
+    }
+
+    function limpar(tipo) { document.querySelectorAll(`#sec-${tipo === 'v' ? 'vendas' : 'clientes'} input, textarea`).forEach(i => i.value = ""); }
+
+    function fazerBackup() {
+        const data = { vendas: db_v, clientes: db_c, estoque: db_p };
+        const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `Backup_Elite_Pro_${new Date().getTime()}.json`;
+        link.click();
+    }
+
+    setInterval(() => { document.getElementById('relogio').innerText = new Date().toLocaleString(); }, 1000);
+    render();
+</script>
+</body>
+</html>
